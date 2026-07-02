@@ -1,0 +1,344 @@
+---
+description: Fonte de verdade do produto Cockpit Mundo Pódium
+alwaysApply: true
+---
+
+# PROJECT KNOWLEDGE — App Mundo Pódium (Cockpit de Execução)
+### v4 — Documento único e definitivo (spec + estado real do código)
+
+> **Este arquivo substitui TODOS os anteriores** (v1, v2, v3, addendum). A partir de agora,
+> só este documento deve ser colado/anexado como Instruções do Projeto e salvo em
+> `.cursor/rules/product.mdc` (ver seção 0.2). Não use mais os arquivos antigos — eles causaram
+> a divergência descrita abaixo.
+
+---
+
+## 0. ALERTA DE DIVERGÊNCIA — leia antes de tudo
+
+O documento que estava circulando como "base" no seu projeto havia **regredido para a versão
+v1**, anterior à Qualificação, Metas reformuladas, Dívidas e Moodboard. Ele ainda listava "grid
+de hábitos do mês com intensidade" como decisão fechada — decisão que o v3 revisou (virou cards
+por hobby/esporte, seção 6). Só o addendum extraído do Cursor capturava a realidade certa.
+
+**Causa provável:** o documento nunca foi fixado como regra permanente e versionada
+(`.cursor/rules/`) — ficou dependendo de cópia manual entre conversas, e uma versão antiga
+sobrescreveu a atual em algum momento.
+
+### 0.1 Regra daqui pra frente
+Este arquivo (v4) é a **única fonte de verdade**. Qualquer alteração de spec vira uma edição
+**neste mesmo arquivo**, nunca um documento novo solto. Se o Cursor implementar algo que muda o
+spec, a atualização volta pra cá antes da próxima sessão de trabalho.
+
+### 0.2 Como fixar isso de vez
+```
+1. Salve este conteúdo em: .cursor/rules/product.mdc
+2. Cabeçalho do arquivo:
+   ---
+   description: Fonte de verdade do produto Cockpit Mundo Pódium
+   alwaysApply: true
+   ---
+3. Delete/arquive qualquer PROJECT_KNOWLEDGE_v1.md, v2.md, v3.md e o addendum soltos do
+   repositório — mantenha só este.
+```
+
+---
+
+## 1. O QUE É O APP
+
+Um **cockpit pessoal de execução**, responsivo (Mobile / Tablet / Desktop), que dá ao Piloto
+sensação constante de avanço — atravessar o limbo e subir ao pódium, dia após dia.
+
+- **Núcleo gratuito, genérico:** finanças, dívidas, hábitos (Treino), tarefas, rotina, metas
+  (Chegada ao Pódium), progresso (Corrida) e o copiloto de IA (Agente Pódium).
+- **Módulo pago:** Cockpit de Cold Call (prospecção ativa), liberado por flag pra quem está no
+  Acelerador/Plataforma.
+- **Diferencial central:** entrada de dados por conversa — o Piloto fala em linguagem natural e
+  o Agente estrutura o registro, sem formulário.
+- **Diferencial de entrada:** o app não começa em branco. Começa com a **Qualificação** — raio-x
+  da vida do Piloto — e só depois disso libera o Cockpit, já povoado.
+- **Regra estrutural:** tudo é uma malha conectada. Um dado lançado em qualquer ponto (Agente,
+  quick-add, import de extrato, onboarding) reflete em todas as seções que dependem dele.
+
+### Posicionamento no ecossistema
+App standalone que conversa com a casa — não duplica a Plataforma (Circle). Cockpit de Cold Call
+é benefício de quem está no Acelerador, não add-on avulso.
+
+### Fases de negócio
+1. **Pessoal (agora):** validação com o Rômulo. Preview local, sem distribuição.
+2. **Assinantes (próxima):** grupo fechado do Acelerador/Plataforma — **exige os itens críticos
+   da seção 8.1 resolvidos antes**.
+3. **Escala:** onboarding comercial, planos, captação, lojas de app.
+
+---
+
+## 2. STACK — PLANEJADA vs REAL (estado em julho/2026)
+
+| Camada | Planejado (spec) | Real (código hoje) |
+|---|---|---|
+| Frontend | Next.js 15 App Router | **Next.js 16.2.10**, React 19 |
+| UI | Tailwind + shadcn/ui, fonte Sora | ✅ igual |
+| Persistência | Supabase (Postgres + Auth + RLS) | **Zustand + localStorage** — Supabase não conectado |
+| Auth | Supabase Auth real | **Mock** — login redireciona sem validar |
+| IA | Claude via route handler, tool calling real | **Mock** (`agente-respostas-v2.ts`), algumas ações reais só em finanças |
+| Deploy | Vercel, PWA instalável | Repo GitHub criado e vazio (`cockpit-mundo-podium`); PWA com manifest, sem service worker |
+
+**Leitura direta:** o app hoje é um **protótipo funcional local, de um usuário só**, rodando
+inteiramente no navegador de quem abre. Isso é ótimo pra validar UX rápido (que é o que aconteceu
+até aqui) e **não serve ainda pra colocar na frente de assinantes** — ver seção 8.1.
+
+---
+
+## 3. ROTAS E NAVEGAÇÃO (implementado)
+
+| Rota | Arquivo | Descrição |
+|---|---|---|
+| `/` | `src/app/page.tsx` | Redirect → `/cockpit` |
+| `/cockpit` | `src/app/(app)/cockpit/page.tsx` | Home do app |
+| `/qualificacao/inicio` | `.../qualificacao/inicio/page.tsx` | Tela de largada F1 |
+| `/qualificacao?etapa=1-5` | `.../qualificacao/page.tsx` | Fluxo dos 5 blocos |
+| `/onboarding` | `.../onboarding/page.tsx` | Redirect → `/qualificacao/inicio` |
+| `/dividas` | `.../dividas/page.tsx` | Módulo de dívidas |
+| `/rotina` | `.../rotina/page.tsx` | Tarefas do dia + link Google Agenda |
+| `/metas/moodboard` | `.../metas/moodboard/page.tsx` | Moodboard com imagens |
+| `/metas/[id]` | `.../metas/[id]/page.tsx` | Detalhe estruturado da meta |
+| `/financeiro/importar` | `.../financeiro/importar/page.tsx` | Import OFX/CSV |
+| `/seed` | `src/app/seed/page.tsx` | Seed demo do piloto |
+| `/api/finance/import` | `src/app/api/finance/import/route.ts` | API server-side de parse |
+
+Demais rotas do núcleo (mantidas do v2): `/login`, `/cadastro`, `/financeiro`, `/treino`,
+`/corrida`, `/agente`, `/tarefas`, `/metas`, `/vendas`.
+
+**Redirects legados** (`next.config.ts`): `/dashboard`→`/cockpit` · `/habitos`→`/treino` ·
+`/progresso`→`/corrida` · `/assistente`→`/agente`
+
+**Navegação** (`src/lib/navigation.ts`) — Main: Cockpit · Finanças · Treino · Agente (`live: true`)
+— Secondary ("Mais"): Corrida · Tarefas · Chegada ao Pódium · Dívidas · Rotina · Cold Call
+
+---
+
+## 4. DESIGN SYSTEM — "Território Pódium Premium" (spec, mantido)
+
+Régua: cockpit de performance — dark, editorial, técnico, minimalista. Nunca dashboard admin.
+
+**Tokens:** `--navy` #080D1C · `--gold` #F4B71E · `--gold-deep` #C8930F · `--ink` #E7ECF7 ·
+`--mute` #586A8C · `--mute-2` #31415F · `--line` rgba(255,255,255,.055) · `--line-2`
+rgba(255,255,255,.10) · `--green` #2FD08A · `--red` #E8556E.
+
+**Profundidade obrigatória:** camada ambient (radiais borrados, blur 48-56px) + camada
+grid-lines (grade 72px, opacity .4, mask radial). Nunca navy chapado.
+
+**Tipografia:** Sora, base 14px. Dado-herói clamp(76-128px), weight 800, tabular-nums, glow
+dourado. Nunca abaixo de 9px.
+
+**Regras de ouro:** ouro só em vitória/dado-chave/CTA · separar por respiro (52-72px) e
+hairline, não moldura fechada · glass só 1 camada por tela · verde/vermelho só pra dinheiro e
+prioridade.
+
+**Componentes-assinatura:** telemetria em SVG (stroke-dashoffset, nunca lib genérica) · CTA
+dimensional (gradiente + sombra tripla + ponto pulsando) · metas em gauges radiais · tarefas em
+feed leve · Agente como presença conversacional, sem moldura de chat.
+
+**Motion:** transição de rota fade+slide-up, 320ms cubic-bezier(.4,0,.2,1). Respeitar
+`prefers-reduced-motion`.
+
+**Proibições:** card-soup · botão flat sólido · gráfico genérico de SaaS · ouro decorativo ·
+fonte pesada em texto corrido · verde/vermelho decorativo · navy chapado · Agente emoldurado.
+
+### Componentes novos do design system (implementados)
+`CurrencyInput` (máscara BRL, aceita zero) · `ExpandableList` (cards empilháveis) ·
+`PodiumQuote` (citação + atribuição + contexto — regra obrigatória em toda citação do app) ·
+`OnboardingStart` (luzes F1) · `OnboardingProgress` (traçado SVG) · `OnboardingResult` (Bloco 5) ·
+`GoldenHourBlock` · `BankSelectionGrid` · `ActiveGoalCard`.
+
+**Gap:** `PodiumQuote` só está em uso dentro da Qualificação — a página de Metas ainda não aplica
+atribuição de contexto às citações, quebrando a regra geral do design system.
+
+---
+
+## 5. MÓDULOS — SPEC + STATUS DE IMPLEMENTAÇÃO
+
+### 5.1 Qualificação (onboarding) — ✅ implementado, com 1 desvio crítico
+- Tela de largada, headlines dinâmicas por pergunta, progresso em traçado SVG, Bloco 2 (Metas,
+  8 categorias + microcopy + valor digitável com máscara + cards empilháveis + citação com
+  atribuição), Bloco 3 (bancos + dívidas + custo de vida digitável + horário de ouro), Bloco 4
+  (hobbies → hábitos), Bloco 5 (resultado estruturado, raio-x em cards, primeira missão, CTA
+  direto ao Cockpit).
+- **Bug de redirect corrigido** — sequência certa: `commitOnboardingToStores()` →
+  `completeOnboarding()` → `router.refresh()` → `router.replace("/cockpit")`.
+- **Desvio crítico do spec:** o gate de acesso é **client-side only**
+  (`OnboardingGate.tsx`), não server-side como o spec original pedia. Funciona hoje porque não
+  há multiusuário nem rota pública exposta — mas é **exatamente o tipo de brecha que vira
+  problema real assim que houver mais de um usuário ou alguém tentando pular direto por URL**.
+  Corrigir isso é pré-requisito de distribuição (seção 8.1).
+- **Gap:** campo de cartão de crédito existe no tipo, sem UI no Bloco 3.
+
+### 5.2 Metas Pessoais — ✅ implementado
+Visão geral em gauges, detalhe de meta (`/metas/[id]`, inspirado em Mobills adaptado ao
+branding), passos de realização (adicionar/concluir), aporte manual, Moodboard com upload,
+exclusão, substituição e vínculo a meta.
+**Gap:** sparkline de evolução da meta ainda é `mockSparkline()` fabricado, não dado real.
+
+### 5.3 Dívidas Pessoais — ✅ implementado
+Gauge "casa organizada", CRUD completo, estratégia por tipo, registro de pagamento com reflexo
+automático em Finanças.
+
+### 5.4 Finanças — ⚠️ parcial
+Import de extrato (OFX prioritário, CSV com mapeador, PDF rejeitado por ora), deduplicação em
+camadas (FITID → match forte → match fuzzy), tela de conferência. Custo de vida e valores
+digitáveis com máscara.
+**Gaps:** `budgets` (orçamento) nunca é gravado no commit do onboarding, apesar do tipo existir.
+Cartões de crédito sem UI. Gráfico de evolução de 6 meses ainda usa `mockMonthlyEvolution` em
+`financeiro/page.tsx`, não só transações reais acumuladas.
+
+### 5.5 Treino — ✅ implementado conforme decisão revisada (cards por hobby, não grid como
+método de entrada — grid vira só leitura agregada).
+
+### 5.6 Corrida + Heatmap unificado — ✅ implementado
+`activity-events.ts` agrega treino, transação, tarefa, meta e dívida numa fonte única;
+`UnifiedHeatmap.tsx` consome isso em Corrida.
+**Gap:** o primeiro dia pós-qualificação não acende automaticamente no heatmap mesmo quando
+hobbies viram hábitos — falta o log automático do dia 1.
+
+### 5.7 Agente Pódium — ❌ ainda mock
+Respostas fixas (`agente-respostas-v2.ts`), algumas ações reais só no store de finanças. Tool
+calling real com Claude (route handler server-side) **não existe ainda** — é o maior gap
+funcional do produto hoje, porque é o diferencial central do app (seção 1).
+
+### 5.8 Tarefas + Rotina — ✅ / ⚠️
+Tarefas com link direto pro Cold Call (substituindo "Prospecção"). Rotina mostra tarefas do dia +
+link rápido pro Google Agenda (`google-calendar-url.ts`) — Fase 2 (OAuth/sync bidirecional)
+segue arquitetada mas não implementada (`google_event_id`/`google_sync_status` vazios).
+
+### 5.9 Cold Call (Vendas) — placeholder, sem alteração funcional (decisão mantida).
+
+---
+
+## 6. STORES E PERSISTÊNCIA — ESTADO REAL (localStorage)
+
+| Store | Arquivo | Chave |
+|---|---|---|
+| Profile | `src/lib/profile/profile-store.ts` | `podium-profile` |
+| Onboarding | `src/lib/onboarding/onboarding-store.ts` | `podium-onboarding` |
+| Metas + moodboard + passos | `src/lib/goals/goals-store.ts` | `podium-goals-v2` |
+| Dívidas | `src/lib/debts/debts-store.ts` | `podium-debts-v2` |
+| Hábitos | `src/lib/habits/habits-store.ts` | `podium-habits-v2` |
+| Tarefas | `src/lib/tasks/tasks-store.ts` | `podium-tasks-v2` |
+| Finanças | `src/lib/finance/transactions-store.ts` | `podium-transactions-v2` |
+
+Campos novos no Profile: `onboarding_completo` (bool) · `onboarding_etapa_atual` (int 1-5) ·
+`horario_ouro_inicio`/`fim` · `largadaVista` (fica no onboarding-store, não no profile).
+
+### Modelo de dados planejado (Supabase — migrations existem, não conectadas)
+`profiles`, `transactions`, `bank_accounts`, `extrato_imports`, `budgets`, `habits`,
+`habit_logs`, `tasks`, `goals`, `goal_action_steps`, `moodboard_items`, `debts`, `events`,
+`ai_messages`, `bacen_bancos`, `credit_cards` — RLS por `user_id` em todas.
+Migration `005_v3_onboarding.sql` já adiciona `onboarding_etapa_atual`,
+`horario_ouro_inicio/fim` em `profiles`, mas **nenhuma migration foi aplicada ao banco em uso
+pelo app** (o app não fala com Supabase ainda).
+
+---
+
+## 7. BUGS CORRIGIDOS ATÉ AQUI
+
+| Bug | Correção |
+|---|---|
+| Loop de redirect pós-qualificação | sequência commit→complete→refresh→replace |
+| Crash `getGoalCategoryConfig().label` undefined | normalização de categorias v2→v3 |
+| Cockpit com dados mock indesejados | stores zerados + chaves `-v2` |
+| Dívidas não funcionavam | página reescrita, CRUD completo |
+| Moodboard sem excluir/substituir | ações implementadas |
+| `ActiveGoalCard` loop infinito (getSnapshot) | selector Zustand corrigido com `useMemo` |
+| `npm run demo` conflitava com dev server | script detecta porta em uso |
+
+O bug de valor do Agente (100 registrado como 500), reportado antes da Qualificação existir,
+**ainda não tem confirmação de correção** porque o Agente real (tool calling) nem foi
+implementado — está mockado. Esse teste só é válido quando a seção 5.7 sair do mock.
+
+---
+
+## 8. GAPS E PRÓXIMOS PASSOS — PRIORIZADOS
+
+### 8.1 Bloqueantes para distribuição a assinantes (crítico — fazer nesta ordem)
+Ligados diretamente à decisão de formato/distribuição já discutida (PWA + allowlist fechada):
+
+1. **Conectar Supabase de verdade** — migrations aplicadas, app lendo/escrevendo em Postgres,
+   não mais localStorage. Sem isso não existe multiusuário, e dado de um Piloto pode se
+   misturar/sumir entre dispositivos.
+2. **Auth real via Supabase Auth** — login precisa validar de fato. É pré-requisito direto do
+   allowlist de assinantes sugerido na conversa anterior (tabela `assinantes_permitidos` só faz
+   sentido com sessão de usuário real por trás).
+3. **Layout-guard server-side** — resolver o desvio da seção 5.1. Client-side gate não seguraria
+   um usuário mal-intencionado ou um link direto compartilhado indevidamente.
+4. **Tool calling real do Agente** — é o diferencial central do produto (seção 1); distribuir o
+   app sem isso entrega uma versão capada do que foi vendido como proposta.
+
+### 8.2 Importantes, não bloqueantes
+5. `budgets` gravado no commit do onboarding.
+6. UI de cartões de crédito no Bloco 3.
+7. Log automático do "dia 1" no heatmap pós-qualificação.
+8. `PodiumQuote` aplicado em Metas (fora do onboarding).
+9. Sparkline de metas com dado real, não `mockSparkline()`.
+10. Service worker do PWA (hoje só manifest).
+11. Gráfico de evolução de 6 meses em Finanças com dados reais, não `mockMonthlyEvolution`.
+
+### 8.3 Adiados por decisão própria (não são gap, são escolha)
+- Tour guiado pós-qualificação.
+- Sync bidirecional Google Agenda (Fase 2 — requer verificação do app no Google).
+- Import de PDF de extrato.
+- Cold Call funcional.
+
+---
+
+## 9. DECISÕES FECHADAS × PENDENTES (reconciliado)
+
+**Fechadas:** stack base (Next+Supabase+Anthropic+Vercel, ainda que Supabase não conectado
+localmente) · navy+ouro · Sora · conceito Cockpit · Agente Pódium como diferencial central ·
+standalone que conversa com a casa · Cold Call por flag, sem mudança funcional agora ·
+**Treino por cards de hobby** (revisão definitiva — grid vira só leitura agregada, não mais
+"decisão fechada" de entrada por intensidade) · Google Agenda por link rápido na Fase 1 · gate de
+acesso obrigatório até o fim da Qualificação · pós-qualificação vai direto ao Cockpit povoado ·
+citações sempre com contexto/atribuição, em todo o app · distribuição inicial via PWA + allowlist
+fechada, sem loja de app nesta fase.
+
+**Pendentes:** nome do app · cor de fundo definitiva do desktop · regra de streak com intensidade
+parcial · alerta de registro sem correspondência no extrato · preços do Acelerador · início do
+processo de verificação Google (Fase 2) · lista final de hobbies/esportes (curadoria vs. campo
+livre) · profundidade da base de conhecimento do Agente para dúvidas conceituais · tour guiado.
+
+---
+
+## 10. ROADMAP IMEDIATO (o que fazer agora, nesta ordem)
+
+1. Fixar este documento em `.cursor/rules/product.mdc` (seção 0.2) — parar a divergência.
+2. Migration completa no Supabase real (seção 6, modelo planejado) + `supabase db push`.
+3. Trocar Zustand-persist por leitura/escrita Supabase nos stores, um de cada vez, começando por
+   `profiles` e `goals` (são a base do gate e da Qualificação).
+4. Auth real (Supabase Auth) substituindo o mock de login.
+5. Layout-guard server-side substituindo `OnboardingGate.tsx` client-side.
+6. Tabela `assinantes_permitidos` + checagem no signup (allowlist fechada).
+7. Tool calling real do Agente (route handler server-side, `ANTHROPIC_API_KEY` só no servidor).
+8. Cohort fechado de 10-20 Pilotos antes de abrir pra base completa do Acelerador.
+
+---
+
+## 11. COMANDOS ÚTEIS
+
+```bash
+npm install
+npm run dev               # http://localhost:3000
+npm run build              # validar antes de deploy
+npm run demo               # cockpit pré-preenchido (piloto demo)
+npm run demo:onboarding    # qualificação pré-preenchida na largada
+```
+
+---
+
+## 12. VOZ DA INTERFACE, ASSETS DE MARCA (mantidos, sem alteração)
+
+Tom Pódium: direto, de comando, sem guru. Vocabulário F1 (Cockpit, Treino, Corrida, Pit Stop,
+Chegada ao Pódium, Pista). Formatação pt-BR. Clareza acima de esperteza.
+
+Assets em `/public`: `logo_horizontal_claro.png`, `logo_horizontal_escuro.png`,
+`logo_vertical_claro.png`, `logo_vertical_escuro.png`, `logo_horizontal_mono_branco.png`,
+`simbolo_cor.png`, `simbolo_branco.png`, `simbolo_preto.png`, `avatar_quadrado_1024.png`,
+`avatar_capa_1024.png`, `banner_v4.png`.

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cockpit + Agente Pódium — Referência v3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #080d1c;
+      --gold: #f4b71e;
+      --gold-deep: #c8930f;
+      --ink: #e7ecf7;
+      --mute: #586a8c;
+      --mute-2: #31415f;
+      --line: rgba(255, 255, 255, 0.055);
+      --line-2: rgba(255, 255, 255, 0.1);
+      --green: #2fd08a;
+      --red: #e8556e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Sora", system-ui, sans-serif;
+      font-size: 14px;
+      background: var(--navy);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 8% 12%, rgba(26, 46, 98, 0.42), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 92% 88%, rgba(244, 183, 30, 0.07), transparent 65%);
+      filter: blur(52px);
+    }
+
+    .grid-lines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 20%, transparent 75%);
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 228px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 28px 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-brand {
+      padding: 0 24px 32px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .nav-group-label {
+      padding: 20px 24px 8px;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--mute-2);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 24px;
+      color: var(--mute);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      position: relative;
+      transition: color 150ms ease;
+    }
+
+    .nav-item:hover { color: var(--ink); }
+
+    .nav-item.active {
+      color: var(--gold);
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 3px;
+      background: var(--gold);
+      border-radius: 0 3px 3px 0;
+    }
+
+    main {
+      padding: 48px 56px 80px;
+      max-width: 1180px;
+    }
+
+    .ref-banner {
+      margin-bottom: 48px;
+      padding: 12px 16px;
+      border: 1px solid var(--line-2);
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--mute);
+      letter-spacing: 0.04em;
+    }
+
+    .ref-banner strong { color: var(--gold); font-weight: 800; }
+
+    section + section {
+      margin-top: 72px;
+      padding-top: 56px;
+      border-top: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin-bottom: 12px;
+    }
+
+    h1.greeting {
+      font-size: clamp(26px, 3.8vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 52px;
+    }
+
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: end;
+      margin-bottom: 56px;
+    }
+
+    .hero-data {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .hero-number {
+      font-size: clamp(76px, 11vw, 128px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 0.78;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 66px rgba(244, 183, 30, 0.38);
+    }
+
+    .hero-unit {
+      font-size: 18px;
+      color: var(--mute);
+      font-weight: 500;
+    }
+
+    .hero-sub {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--mute);
+      max-width: 36ch;
+    }
+
+    .hero-sub b { color: var(--ink); font-weight: 800; }
+
+    .telemetry {
+      position: relative;
+      padding: 8px 0 28px;
+    }
+
+    .telemetry svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .telemetry-line {
+      fill: none;
+      stroke: var(--gold);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      animation: draw 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .telemetry-area {
+      fill: url(#goldGrad);
+      opacity: 0.9;
+    }
+
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .telemetry-days {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 12px;
+      font-size: 9.5px;
+      color: var(--mute-2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .telemetry-days .peak { color: var(--gold); font-weight: 800; }
+
+    .stats-row {
+      display: flex;
+      margin-bottom: 56px;
+    }
+
+    .stat {
+      flex: 1;
+      padding: 0 40px;
+      border-left: 1px solid var(--line);
+    }
+
+    .stat:first-child { border-left: none; padding-left: 0; }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--mute);
+      margin-bottom: 6px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-meta {
+      font-size: 10.5px;
+      color: var(--mute);
+      margin-top: 4px;
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.gold { color: var(--gold); }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      color: #231800;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ffce4d, var(--gold) 44%, var(--gold-deep));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 16px 36px -16px rgba(244, 183, 30, 0.6),
+        0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+
+    .cta:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
+        0 20px 44px -14px rgba(244, 183, 30, 0.72),
+        0 4px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .cta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #231800;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.7); opacity: 0.5; }
+      50% { transform: scale(1.7); opacity: 1; }
+    }
+
+    /* Agente */
+    .agent-wrap {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffce4d, var(--gold-deep));
+      box-shadow: 0 0 24px rgba(244, 183, 30, 0.45);
+      position: relative;
+    }
+
+    .orb::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 183, 30, 0.32);
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+
+    .agent-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .agent-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--mute);
+      margin-left: auto;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(47, 208, 138, 0.6);
+    }
+
+    .msg {
+      margin-bottom: 32px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .msg.agent { color: var(--ink); max-width: 52ch; }
+    .msg.agent b { color: var(--gold); font-weight: 800; }
+    .msg.user {
+      text-align: right;
+      font-size: 13px;
+      color: var(--mute);
+      margin-left: auto;
+      max-width: 48ch;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 24px 0 40px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--mute);
+      background: transparent;
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+
+    .chip:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .composer {
+      position: sticky;
+      bottom: 0;
+      padding-top: 48px;
+      background: linear-gradient(180deg, transparent, var(--navy) 35%);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .composer input {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(8, 13, 28, 0.6);
+      backdrop-filter: blur(20px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .composer input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(244, 183, 30, 0.08);
+    }
+
+    .composer input::placeholder { color: var(--mute-2); }
+
+    .send-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffce4d, var(--gold-deep));
+      color: #231800;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      main { padding: 32px 20px 100px; }
+      .cockpit-grid { grid-template-columns: 1fr; gap: 32px; }
+      .stats-row { flex-direction: column; gap: 24px; }
+      .stat { border-left: none; padding: 0; border-top: 1px solid var(--line); padding-top: 20px; }
+      .stat:first-child { border-top: none; padding-top: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .telemetry-line, .cta-dot, .orb::after { animation: none; stroke-dashoffset: 0; }
+      .cta:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grid-lines" aria-hidden="true"></div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">Mundo Pódium</div>
+      <div class="nav-group-label">Pista</div>
+      <a class="nav-item active" href="#cockpit">Cockpit</a>
+      <a class="nav-item" href="#agente">Agente</a>
+      <a class="nav-item" href="#">Finanças</a>
+      <a class="nav-item" href="#">Treino</a>
+      <div class="nav-group-label">Mais</div>
+      <a class="nav-item" href="#">Corrida</a>
+      <a class="nav-item" href="#">Chegada</a>
+    </aside>
+
+    <main>
+      <p class="ref-banner">
+        <strong>Referência visual v3</strong> — Cockpit + Agente. Copie espírito e tokens; não porte HTML solto.
+        Abra em 390px / 820px / 1280px para validar breakpoints.
+      </p>
+
+      <section id="cockpit">
+        <p class="eyebrow">Cockpit · hoje</p>
+        <h1 class="greeting">Boa noite, Piloto.</h1>
+
+        <div class="cockpit-grid">
+          <div>
+            <div class="hero-data">
+              <span class="hero-number">61</span>
+              <span class="hero-unit">%</span>
+            </div>
+            <p class="hero-sub">Você fechou <b>4 de 7</b> movimentos na pista hoje. Próximo passo: falar com o Agente.</p>
+          </div>
+
+          <div class="telemetry" aria-label="Telemetria dos últimos 7 dias">
+            <svg viewBox="0 0 400 120" role="img">
+              <defs>
+                <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(244,183,30,0.22)" />
+                  <stop offset="100%" stop-color="rgba(244,183,30,0)" />
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="40" x2="400" y2="40" stroke="var(--line)" stroke-width="1" />
+              <line x1="0" y1="80" x2="400" y2="80" stroke="var(--line)" stroke-width="1" />
+              <path class="telemetry-area" d="M0,95 L57,88 L114,72 L171,58 L228,48 L285,62 L342,38 L400,28 L400,120 L0,120 Z" />
+              <path class="telemetry-line" d="M0,95 L57,88 L114,72 L171,58 L228,48 L285,62 L342,38 L400,28" />
+              <circle cx="400" cy="28" r="4.5" fill="var(--gold)" />
+              <circle cx="400" cy="28" r="9" fill="none" stroke="rgba(244,183,30,0.32)" stroke-width="1.5" />
+            </svg>
+            <div class="telemetry-days">
+              <span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span class="peak">dom</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <div class="stat-label">Saldo do mês</div>
+            <div class="stat-value green">R$ 7.816</div>
+            <div class="stat-meta">+12% vs. mês anterior</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Treino</div>
+            <div class="stat-value gold">5/7</div>
+            <div class="stat-meta">streak 12 dias</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Metas</div>
+            <div class="stat-value">68%</div>
+            <div class="stat-meta">chegada ao pódium</div>
+          </div>
+        </div>
+
+        <button type="button" class="cta">
+          <span class="cta-dot" aria-hidden="true"></span>
+          Falar com o Agente
+        </button>
+      </section>
+
+      <section id="agente">
+        <p class="eyebrow">Agente Pódium</p>
+
+        <div class="agent-wrap">
+          <header class="agent-header">
+            <div class="orb" aria-hidden="true"></div>
+            <span class="agent-title">Agente Pódium</span>
+            <span class="agent-status"><span class="status-dot"></span> no ar</span>
+          </header>
+
+          <div class="msg agent">
+            Piloto, sua pista tá em <b>61%</b> hoje. Quer registrar um gasto, marcar treino ou criar uma meta?
+          </div>
+          <div class="msg user">gastei 50 no almoço</div>
+          <div class="msg agent">
+            Anotado: <b>almoço, R$50</b>. Tá na pista.
+          </div>
+
+          <div class="chips">
+            <button type="button" class="chip">Registrar gasto</button>
+            <button type="button" class="chip">Marcar treino</button>
+            <button type="button" class="chip">Nova meta</button>
+          </div>
+
+          <div class="composer">
+            <div class="composer-row">
+              <input type="text" placeholder="Fala comigo, Piloto…" aria-label="Mensagem para o Agente" />
+              <button type="button" class="send-btn" aria-label="Enviar">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

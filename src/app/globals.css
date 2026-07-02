@@ -1,0 +1,251 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-mute-2: var(--mute-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --font-sans: var(--font-sora);
+  --font-heading: var(--font-sora);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --radius-sm: 0.5625rem;
+  --radius-md: 0.6875rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+}
+
+:root {
+  --navy: #080d1c;
+  --gold: #f4b71e;
+  --gold-deep: #c8930f;
+  --ink: #e7ecf7;
+  --mute: #586a8c;
+  --mute-2: #31415f;
+  --line: rgba(255, 255, 255, 0.055);
+  --line-2: rgba(255, 255, 255, 0.1);
+  --green: #2fd08a;
+  --red: #e8556e;
+
+  --background: var(--navy);
+  --foreground: var(--ink);
+  --card: var(--navy);
+  --card-foreground: var(--ink);
+  --popover: var(--navy);
+  --popover-foreground: var(--ink);
+  --primary: var(--gold);
+  --primary-foreground: #231800;
+  --secondary: var(--navy);
+  --secondary-foreground: var(--ink);
+  --muted: var(--navy);
+  --muted-foreground: var(--mute);
+  --accent: var(--gold);
+  --accent-foreground: #231800;
+  --destructive: var(--red);
+  --positive: var(--green);
+  --negative: var(--red);
+  --border: var(--line);
+  --input: var(--line-2);
+  --ring: var(--gold);
+  --radius: 0.6875rem;
+  --sidebar: var(--navy);
+  --sidebar-foreground: var(--mute);
+  --sidebar-primary: var(--gold);
+  --sidebar-primary-foreground: #231800;
+  --sidebar-accent: transparent;
+  --sidebar-accent-foreground: var(--gold);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--gold);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-navy text-ink text-sm font-normal;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .podium-ambient {
+    background:
+      radial-gradient(ellipse 60% 50% at 8% 12%, rgba(26, 46, 98, 0.42), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 92% 88%, rgba(244, 183, 30, 0.07), transparent 65%);
+    filter: blur(52px);
+  }
+
+  .podium-grid {
+    opacity: 0.4;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, black 20%, transparent 75%);
+  }
+
+  .podium-page-enter {
+    animation: podium-enter 320ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  .podium-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #231800;
+    text-decoration: none;
+    background: linear-gradient(180deg, #ffce4d, var(--gold) 44%, var(--gold-deep));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 16px 36px -16px rgba(244, 183, 30, 0.6),
+      0 2px 5px rgba(0, 0, 0, 0.3);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+
+  .podium-cta:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 20px 44px -14px rgba(244, 183, 30, 0.72),
+      0 4px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .podium-cta-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #231800;
+    animation: podium-pulse 2.2s ease-in-out infinite;
+  }
+
+  .podium-orb-ring {
+    animation: podium-pulse 2.6s ease-in-out infinite;
+  }
+
+  .podium-field {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(8, 13, 28, 0.6);
+    color: var(--ink);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .podium-field:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(244, 183, 30, 0.08);
+  }
+
+  .podium-field::placeholder {
+    color: var(--mute-2);
+  }
+
+  .podium-hero {
+    font-size: clamp(76px, 11vw, 128px);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.78;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 66px rgba(244, 183, 30, 0.38);
+  }
+
+  .podium-hero-green {
+    text-shadow: 0 0 66px rgba(47, 208, 138, 0.28);
+  }
+
+  .podium-greeting {
+    font-size: clamp(26px, 3.8vw, 42px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+}
+
+@keyframes podium-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes podium-pulse {
+  0%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.7);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .podium-page-enter {
+    animation: none;
+  }
+
+  .podium-cta:hover {
+    transform: none;
+  }
+}
